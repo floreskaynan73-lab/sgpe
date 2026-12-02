@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Search, Tags } from "lucide-react";
-import { Badge, EmptyState } from "@/components/ui/feedback";
+import { EmptyState } from "@/components/ui/feedback";
 import { buttonClasses } from "@/components/ui/button";
 import { DataTable, type Column } from "@/components/ui/data-table";
-import { Input } from "@/components/ui/fields";
+import { Input, Select } from "@/components/ui/fields";
 import { FlashNotice } from "@/components/ui/flash-notice";
 import { InlineConfirm } from "@/components/ui/inline-confirm";
 import { PageHeader, Section } from "@/components/ui/page";
 import { CategoryForm } from "@/features/categorias/components/category-form";
 import { createCategory, deleteCategory } from "@/features/categorias/actions";
-import { listCategories } from "@/features/categorias/queries";
+import { listCategories, listCategoryOptions } from "@/features/categorias/queries";
 import { requireAppContext } from "@/lib/auth/session";
 import { firstParam, type SearchParams } from "@/lib/search";
 import type { CategoryRow } from "@/types/db";
@@ -21,7 +21,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
   const params = await searchParams;
   const ctx = await requireAppContext();
   const q = firstParam(params.q) ?? "";
-  const categories = await listCategories(ctx, q);
+  const [categories, options] = await Promise.all([listCategories(ctx, q), listCategoryOptions(ctx)]);
 
   const columns: Column<CategoryRow>[] = [
     { key: "name", header: "Categoria", primary: true, cell: (c) => <span className="font-medium">{c.name}</span> },
@@ -46,18 +46,35 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
           <Link href={`/categorias/${c.id}/editar`} className={buttonClasses("secondary", "sm")}>
             Editar
           </Link>
-          {c.product_count > 0 ? (
-            <Badge variant="neutral">Em uso</Badge>
+          {c.product_count > 0 && options.length < 2 ? (
+            <span className="text-xs text-muted">Em uso: crie outra categoria para poder excluir</span>
           ) : (
             <InlineConfirm
               triggerLabel="Excluir"
               title={`Excluir a categoria "${c.name}"?`}
-              description="Esta ação não pode ser desfeita."
-              confirmLabel="Confirmar exclusão"
+              description={
+                c.product_count > 0
+                  ? `Ela tem ${c.product_count} ${c.product_count === 1 ? "produto" : "produtos"}. Escolha para qual categoria mover antes de excluir.`
+                  : "Esta ação não pode ser desfeita."
+              }
+              confirmLabel={c.product_count > 0 ? "Mover e excluir" : "Confirmar exclusão"}
               pendingLabel="Excluindo…"
               action={deleteCategory}
               hidden={{ id: c.id }}
-            />
+            >
+              {c.product_count > 0 ? (
+                <Select name="move_to" aria-label="Mover produtos para" required defaultValue="">
+                  <option value="">Mover produtos para…</option>
+                  {options
+                    .filter((o) => o.id !== c.id)
+                    .map((o) => (
+                      <option key={o.id} value={o.id}>
+                        {o.name}
+                      </option>
+                    ))}
+                </Select>
+              ) : null}
+            </InlineConfirm>
           )}
         </div>
       ),
@@ -66,7 +83,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
 
   return (
     <>
-      <PageHeader title="Categorias" description="Organize os produtos em grupos. Uma categoria só pode ser excluída quando não tem produtos." />
+      <PageHeader title="Categorias" description="Organize os produtos em grupos. Para excluir uma categoria em uso, os produtos são movidos para outra." />
       <FlashNotice code={params.aviso} />
 
       <Section title="Nova categoria">

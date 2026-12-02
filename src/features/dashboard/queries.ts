@@ -35,6 +35,8 @@ export interface DashboardData {
   today: string;
   stock: StockSummary;
   hasProducts: boolean;
+  /** Totais de hoje, independentemente do período escolhido. */
+  todayMetrics: PeriodMetrics;
   current: PeriodMetrics;
   previous: PeriodMetrics;
   daily: DailyPoint[];
@@ -53,7 +55,8 @@ export async function getDashboardData(
   const companyId = ctx.company.id;
   const rpc = ctx.supabase.rpc.bind(ctx.supabase);
 
-  const [stock, current, previous, daily, top, summary, replenish, movements, sales] = await Promise.all([
+  const [todayRes, stock, current, previous, daily, top, summary, replenish, movements, sales] = await Promise.all([
+    rpc("report_period_metrics", { p_company_id: companyId, p_from: today, p_to: today }),
     rpc("report_stock_summary", { p_company_id: companyId }),
     rpc("report_period_metrics", { p_company_id: companyId, p_from: period.from, p_to: period.to }),
     rpc("report_period_metrics", { p_company_id: companyId, p_from: period.previous.from, p_to: period.previous.to }),
@@ -93,6 +96,7 @@ export async function getDashboardData(
     today,
     stock: stockSummary,
     hasProducts: stockSummary.total_products > 0,
+    todayMetrics: (todayRes.data as PeriodMetrics | null) ?? EMPTY_METRICS,
     current: (current.data as PeriodMetrics | null) ?? EMPTY_METRICS,
     previous: (previous.data as PeriodMetrics | null) ?? EMPTY_METRICS,
     daily: (daily.data as DailyPoint[] | null) ?? [],

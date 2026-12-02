@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 import { errorState, formDataToObject, successState, validate, type ActionState } from "@/lib/actions";
 import { requireAppContext } from "@/lib/auth/session";
 import { describeDbError, logDbError } from "@/lib/errors";
-import { categoryIdSchema, categorySchema } from "./schemas";
+import { categoryIdSchema, categorySchema, deleteCategorySchema } from "./schemas";
 
 export async function createCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireAppContext();
@@ -22,6 +22,7 @@ export async function createCategory(_prev: ActionState, formData: FormData): Pr
   }
 
   revalidatePath("/categorias");
+  revalidatePath("/produtos");
   return successState(`Categoria "${parsed.data.name}" criada.`);
 }
 
@@ -46,35 +47,26 @@ export async function updateCategory(_prev: ActionState, formData: FormData): Pr
   if (!data?.length) return errorState("Categoria não encontrada.");
 
   revalidatePath("/categorias");
-  redirect("/categorias");
+  redirect("/categorias?aviso=categoria-atualizada");
 }
 
+/** Exclui a categoria; se houver produtos, move-os antes, na mesma transação do banco. */
 export async function deleteCategory(_prev: ActionState, formData: FormData): Promise<ActionState> {
   const ctx = await requireAppContext();
-  const id = validate(categoryIdSchema, formDataToObject(formData));
-  if (!id.ok) return id.state;
+  const parsed = validate(deleteCategorySchema, formDataToObject(formData));
+  if (!parsed.ok) return parsed.state;
 
-  // Explica o motivo antes de tentar (o banco também impede via chave estrangeira).
-  const { data: category } = await ctx.supabase
-    .from("categories_overview")
-    .select("name, product_count")
-    .eq("company_id", ctx.company.id)
-    .eq("id", id.data.id)
-    .maybeSingle();
-  if (!category) return errorState("Categoria não encontrada.");
-  const count = Number((category as { product_count: number }).product_count);
-  if (count > 0) {
-    return errorState(
-      `Esta categoria possui ${count} ${count === 1 ? "produto associado" : "produtos associados"}. Mova-${count === 1 ? "o" : "os"} para outra categoria antes de excluí-la.`,
-    );
-  }
-
-  const { error } = await ctx.supabase.from("categories").delete().eq("company_id", ctx.company.id).eq("id", id.data.id);
+  const { error } = await ctx.supabase.rpc("delete_category", {
+    p_company_id: ctx.company.id,
+    p_category_id: parsed.data.id,
+    p_move_to: parsed.data.move_to,
+  });
   if (error) {
     logDbError("deleteCategory", error);
     return errorState(describeDbError(error));
   }
 
   revalidatePath("/categorias");
+  revalidatePath("/produtos");
   redirect("/categorias?aviso=categoria-excluida");
 }

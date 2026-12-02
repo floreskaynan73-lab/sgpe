@@ -53,7 +53,9 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
 
 export function Select({ invalid, className, children, ...props }: SelectProps) {
   return (
-    <select aria-invalid={invalid || undefined} className={controlClasses(invalid, cn("h-11 md:h-10", className))} {...props}>
+    // Depois de uma Server Action o React 19 reinicia o formulário, e um <select> não
+    // controlado não acompanha um novo defaultValue: a escolha se perdia. A key remonta o campo.
+    <select key={props.value === undefined ? String(props.defaultValue ?? "") : undefined} aria-invalid={invalid || undefined} className={controlClasses(invalid, cn("h-11 md:h-10", className))} {...props}>
       {children}
     </select>
   );
