@@ -38,37 +38,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   const money = (n: number) => formatCurrency(n, currency);
   const firstName = ctx.profile.full_name.split(" ")[0];
 
-  if (!data.hasProducts) {
-    return (
-      <>
-        <PageHeader title={firstName ? `Bem-vindo, ${firstName}` : "Bem-vindo"} description={`Três passos para ${ctx.company.name} começar. Os indicadores aparecem aqui assim que houver produtos.`} />
-        <FlashNotice code={params.aviso} />
-        <ol className="divide-y divide-line rounded-lg border border-line px-5">
-          {FIRST_STEPS.map(({ title, text, href, action }, index) => (
-            <li key={href} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:gap-5">
-              <span className="w-6 text-sm text-muted tabular">{index + 1}.</span>
-              <div className="flex-1">
-                <h2 className="text-base font-semibold text-navy">{title}</h2>
-                <p className="text-sm text-muted">{text}</p>
-              </div>
-              <ButtonLink href={href} variant={index === 1 ? "primary" : "secondary"}>
-                {action}
-              </ButtonLink>
-            </li>
-          ))}
-        </ol>
-      </>
-    );
-  }
-
-  const { todayMetrics, stock, current, previous, period, daily, topProducts, byPayment, replenish, activity } = data;
+  const { hasProducts, todayMetrics, stock, current, previous, period, daily, topProducts, byPayment, replenish, activity } = data;
   const periodHint = period.preset === "hoje" ? "hoje" : period.label.toLowerCase();
 
   return (
     <>
       <PageHeader
         title="Visão geral"
-        description={`Resumo de ${ctx.company.name}.`}
+        description={firstName ? `Olá, ${firstName}. Resumo de ${ctx.company.name}.` : `Resumo de ${ctx.company.name}.`}
         actions={
           <>
             <ButtonLink href="/vendas/nova">
@@ -81,6 +58,24 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         }
       />
       <FlashNotice code={params.aviso} />
+      {!hasProducts ? (
+        <section aria-label="Primeiros passos" className="mb-6 rounded-lg border border-line px-5">
+          <ol className="divide-y divide-line">
+            {FIRST_STEPS.map(({ title, text, href, action }, index) => (
+              <li key={href} className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:gap-5">
+                <span className="w-6 text-sm text-muted tabular">{index + 1}.</span>
+                <div className="flex-1">
+                  <h2 className="text-base font-semibold text-navy">{title}</h2>
+                  <p className="text-sm text-muted">{text}</p>
+                </div>
+                <ButtonLink href={href} variant="secondary">
+                  {action}
+                </ButtonLink>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
       <section aria-label="Hoje" className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 rounded-md bg-navy px-5 py-4 text-white">
         <p className="text-sm text-slate-300">
           Faturamento de hoje <strong className="ml-2 text-2xl font-semibold text-white tabular">{money(todayMetrics.revenue)}</strong>
