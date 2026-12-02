@@ -3,6 +3,7 @@ export const FLASH_MESSAGES: Record<string, string> = {
   "produto-criado": "Produto cadastrado com sucesso.",
   "produto-atualizado": "Produto atualizado com sucesso.",
   "categoria-excluida": "Categoria excluída.",
+  "categoria-atualizada": "Categoria atualizada.",
   "fornecedor-excluido": "Fornecedor excluído.",
   "cliente-criado": "Cliente cadastrado com sucesso.",
   "cliente-atualizado": "Cliente atualizado com sucesso.",

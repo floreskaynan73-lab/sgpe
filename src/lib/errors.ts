@@ -12,6 +12,10 @@ export interface DbErrorLike {
 const GENERIC = "Não foi possível concluir a operação. Tente novamente em instantes.";
 
 const SG005_MESSAGES: Record<string, string> = {
+  category_in_use: "Esta categoria possui produtos. Escolha para qual categoria movê-los antes de excluir.",
+  invalid_move_target: "Escolha uma categoria de destino diferente.",
+  ai_rate_limit: "Você fez muitas perguntas em pouco tempo. Aguarde um minuto e tente novamente.",
+  ai_daily_limit: "O limite diário de perguntas ao assistente foi atingido. Tente novamente amanhã.",
   invalid_quantity: "Quantidade inválida. Informe um valor maior que zero (unidades inteiras não aceitam frações).",
   reason_required: "Informe o motivo da movimentação (mínimo de 3 caracteres).",
   invalid_reason: "O motivo é muito longo (máximo de 500 caracteres).",

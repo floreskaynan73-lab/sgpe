@@ -16,6 +16,7 @@ todo saldo é alterado somente por movimentações registradas, imutáveis e at�
 | Clientes | Cadastro simples (nome, telefone, e-mail, observações). |
 | Precificação | Preço sugerido por margem, diferença entre **margem** e **markup**, simulação de desconto com alertas (abaixo do custo / da margem mínima) e aplicação do preço ao produto **somente após confirmação**. Os valores são estimativas. |
 | Promoções | Desconto percentual, em reais ou preço fixo por período, em produtos selecionados. Situação agendada/ativa/encerrada calculada pelo fuso da empresa; encerramento manual; o preço base nunca é alterado; arte PNG opcional gerada no navegador. |
+| SGPE Inteligente | Assistente (Gemini) que responde sobre vendas, estoque e preços usando apenas consultas pré-definidas, com o RLS do usuário. Histórico privado e limite de 6 perguntas/min, 100/dia por pessoa e 300/dia por empresa. Dados de clientes não são enviados; nomes de produtos, valores e a pergunta são enviados ao Google. |
 | Relatórios | Estoque, movimentações e vendas, com filtro de período e exportação CSV (separador `;`, UTF-8 com BOM, proteção contra injeção de fórmulas). O faturamento é chamado de **faturamento bruto**, nunca de lucro. |
 | Configurações | Dados da empresa, fuso horário, estoque mínimo padrão, margem mínima e nome do usuário. |
 | Autenticação | Cadastro, login, logout, recuperação e redefinição de senha, sessão persistente, rotas protegidas. |
@@ -37,7 +38,7 @@ src/
   lib/            domain/ (dinheiro, estoque, preço, promoções, datas), supabase/, auth/, csv, erros
   proxy.ts        renovação de sessão e proteção de rotas
 supabase/
-  migrations/     5 migrações versionadas (esquema, segurança/RLS, funções, views/relatórios, gatilho de cadastro)
+  migrations/     9 migrações versionadas (esquema, segurança/RLS, funções, views/relatórios, gatilho de cadastro)
   tests/          shim de testes (NÃO usar no Supabase real)
 tests/            unit/ (regras puras e validação) e db/ (banco real: estoque, vendas, promoções, isolamento)
 docs/             ARQUITETURA.md
@@ -52,6 +53,8 @@ Copie `.env.example` para `.env.local` e preencha com os dados do **seu** projet
 | `NEXT_PUBLIC_SUPABASE_URL` | URL do projeto Supabase |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` (ou `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`) | chave pública; o acesso é limitado pelo RLS |
 | `NEXT_PUBLIC_SITE_URL` | endereço do site, usado nos links de e-mail |
+| `GEMINI_API_KEY` | chave do SGPE Inteligente, criada no Google AI Studio. Somente no servidor |
+| `GEMINI_MODEL` | opcional; padrão `gemini-3.8-flash` |
 
 A chave `service_role` **não é usada** em nenhum ponto do sistema e jamais deve ser colocada em variável `NEXT_PUBLIC_*`.
 Sem as variáveis, o sistema mostra a página “Configuração pendente” em vez de falhar.
@@ -60,7 +63,9 @@ Sem as variáveis, o sistema mostra a página “Configuração pendente” em v
 
 1. Crie um projeto no [Supabase](https://supabase.com).
 2. Aplique as migrações **na ordem** (SQL Editor ou `supabase db push`):
-   `20261021120100_schema.sql`, `…0200_security.sql`, `…0300_functions.sql`, `…0400_views_reports.sql`, `…0500_auth_hooks.sql`.
+   `20261021120100_schema.sql`, `…0200_security.sql`, `…0300_functions.sql`, `…0400_views_reports.sql`, `…0500_auth_hooks.sql`,
+   `20261116120000_suppliers.sql`, `20261124120000_analytics.sql`, `20261124120100_promotion_results.sql`,
+   `20261202120000_categories_assistant.sql`. Para conferir o que falta em um banco existente, rode `docs/diagnostico.sql`.
 3. Em *Authentication › URL Configuration*: defina **Site URL** (`NEXT_PUBLIC_SITE_URL`) e adicione em *Redirect URLs*
    `<site>/auth/confirmar`.
 4. Em *Authentication › Email Templates*, faça os links usarem o fluxo com `token_hash`

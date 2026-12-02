@@ -47,11 +47,14 @@ export function AppShell({ companyName, userName, userEmail, signOutAction, chil
 
       <nav aria-label="Menu principal" className="flex-1 overflow-y-auto px-3 pb-4">
         <ul className="space-y-0.5">
-          {NAV_ITEMS.map((item) => {
+          {NAV_ITEMS.map((item, index) => {
             const active = isActivePath(pathname, item.href);
             const Icon = item.icon;
             return (
               <li key={item.href}>
+                {item.group && item.group !== NAV_ITEMS[index - 1]?.group ? (
+                  <p className="px-3 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">{item.group}</p>
+                ) : null}
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}

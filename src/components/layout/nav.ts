@@ -7,6 +7,7 @@ import {
   Percent,
   Settings,
   ShoppingCart,
+  Sparkles,
   Tags,
   Truck,
   Users,
@@ -17,20 +18,22 @@ export interface NavItem {
   href: string;
   label: string;
   icon: LucideIcon;
+  group?: string;
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { href: "/", label: "Início", icon: LayoutDashboard },
-  { href: "/produtos", label: "Produtos e estoque", icon: Package },
-  { href: "/categorias", label: "Categorias", icon: Tags },
-  { href: "/fornecedores", label: "Fornecedores", icon: Truck },
-  { href: "/movimentacoes", label: "Movimentações", icon: ArrowLeftRight },
-  { href: "/vendas", label: "Vendas", icon: ShoppingCart },
-  { href: "/clientes", label: "Clientes", icon: Users },
-  { href: "/precificacao", label: "Precificação", icon: Calculator },
-  { href: "/promocoes", label: "Promoções", icon: Percent },
-  { href: "/relatorios", label: "Relatórios", icon: ChartColumn },
-  { href: "/configuracoes", label: "Configurações", icon: Settings },
+  { href: "/", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/vendas", label: "Vendas", icon: ShoppingCart, group: "Operação" },
+  { href: "/produtos", label: "Produtos", icon: Package, group: "Operação" },
+  { href: "/categorias", label: "Categorias", icon: Tags, group: "Operação" },
+  { href: "/movimentacoes", label: "Estoque", icon: ArrowLeftRight, group: "Operação" },
+  { href: "/clientes", label: "Clientes", icon: Users, group: "Relacionamento" },
+  { href: "/fornecedores", label: "Fornecedores", icon: Truck, group: "Relacionamento" },
+  { href: "/precificacao", label: "Precificação", icon: Calculator, group: "Inteligência" },
+  { href: "/promocoes", label: "Promoções", icon: Percent, group: "Inteligência" },
+  { href: "/relatorios", label: "Relatórios", icon: ChartColumn, group: "Inteligência" },
+  { href: "/assistente", label: "SGPE Inteligente", icon: Sparkles, group: "Inteligência" },
+  { href: "/configuracoes", label: "Configurações", icon: Settings, group: "Conta" },
 ];
 
 export function isActivePath(pathname: string, href: string): boolean {

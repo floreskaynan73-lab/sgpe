@@ -57,7 +57,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
     );
   }
 
-  const { stock, current, previous, period, daily, topProducts, byPayment, replenish, activity } = data;
+  const { todayMetrics, stock, current, previous, period, daily, topProducts, byPayment, replenish, activity } = data;
   const periodHint = period.preset === "hoje" ? "hoje" : period.label.toLowerCase();
 
   return (
@@ -77,6 +77,14 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
         }
       />
       <FlashNotice code={params.aviso} />
+      <section aria-label="Hoje" className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 rounded-md bg-navy px-5 py-4 text-white">
+        <p className="text-sm text-slate-300">
+          Faturamento de hoje <strong className="ml-2 text-2xl font-semibold text-white tabular">{money(todayMetrics.revenue)}</strong>
+        </p>
+        <p className="text-sm text-slate-300">
+          Vendas hoje <strong className="ml-2 text-lg font-semibold text-white tabular">{todayMetrics.sales_count}</strong>
+        </p>
+      </section>
       <PeriodFilter period={period} basePath="/" />
 
       <section aria-label={`Desempenho — ${periodHint}`} className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
