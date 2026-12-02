@@ -40,7 +40,7 @@ export function Kpi({ label, value, hint, tone, delta, invertDelta }: KpiProps) 
   return (
     <div className="rounded-md border border-line bg-white p-4">
       <p className="text-xs font-medium uppercase tracking-wide text-muted">{label}</p>
-      <p className={cn("mt-1 text-2xl font-semibold tabular text-navy", tone === "warn" && "text-amber-700", tone === "danger" && "text-red-700")}>
+      <p className={cn("mt-1 text-lg font-semibold tabular text-navy sm:text-2xl", tone === "warn" && "text-amber-700", tone === "danger" && "text-red-700")}>
         {value}
       </p>
       <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-0.5">

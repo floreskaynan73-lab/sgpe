@@ -76,18 +76,10 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           </ol>
         </section>
       ) : null}
-      <section aria-label="Hoje" className="mb-6 flex flex-wrap items-baseline gap-x-8 gap-y-2 rounded-md bg-navy px-5 py-4 text-white">
-        <p className="text-sm text-slate-300">
-          Faturamento de hoje <strong className="ml-2 text-2xl font-semibold text-white tabular">{money(todayMetrics.revenue)}</strong>
-        </p>
-        <p className="text-sm text-slate-300">
-          Vendas hoje <strong className="ml-2 text-lg font-semibold text-white tabular">{todayMetrics.sales_count}</strong>
-        </p>
-      </section>
       <PeriodFilter period={period} basePath="/" />
 
-      <section aria-label={`Desempenho — ${periodHint}`} className="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Faturamento" value={money(current.revenue)} delta={percentChange(current.revenue, previous.revenue)} hint="Vendas concluídas" />
+      <section aria-label={`Desempenho — ${periodHint}`} className="mb-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Kpi label="Faturamento" value={money(current.revenue)} delta={percentChange(current.revenue, previous.revenue)} />
         <Kpi
           label="Lucro estimado"
           value={money(current.profit)}
@@ -98,23 +90,33 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
           label="Vendas realizadas"
           value={String(current.sales_count)}
           delta={percentChange(current.sales_count, previous.sales_count)}
-          hint={current.sales_count > 0 ? `Ticket médio ${money(current.avg_ticket)}` : undefined}
+          hint={current.cancelled_count > 0 ? `${current.cancelled_count} ${current.cancelled_count === 1 ? "cancelada" : "canceladas"}` : undefined}
         />
-        <Kpi
-          label="Cancelamentos"
-          value={String(current.cancelled_count)}
-          delta={percentChange(current.cancelled_count, previous.cancelled_count)}
-          invertDelta
-          hint={current.discounts > 0 ? `${money(current.discounts)} em descontos` : undefined}
-        />
+        <Kpi label="Ticket médio" value={money(current.avg_ticket)} hint={current.discounts > 0 ? `${money(current.discounts)} em descontos` : "Por venda"} />
       </section>
 
-      <section aria-label="Situação do estoque" className="mb-8 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Kpi label="Produtos cadastrados" value={String(stock.total_products)} hint={`${stock.active_products} ativos`} />
-        <Kpi label="Valor em estoque" value={money(stock.stock_value)} hint="A preço de custo" />
-        <Kpi label="Estoque baixo" value={String(stock.low_stock)} tone={stock.low_stock > 0 ? "warn" : undefined} hint="No mínimo ou abaixo" />
-        <Kpi label="Sem estoque" value={String(stock.out_of_stock)} tone={stock.out_of_stock > 0 ? "danger" : undefined} hint="Saldo zerado" />
-      </section>
+      <dl aria-label="Hoje e estoque" className="mb-6 grid grid-cols-2 gap-x-6 gap-y-3 rounded-md bg-surface px-4 py-3 sm:grid-cols-3 lg:grid-cols-5">
+        {[
+          { label: "Hoje", value: `${money(todayMetrics.revenue)} · ${todayMetrics.sales_count} ${todayMetrics.sales_count === 1 ? "venda" : "vendas"}` },
+          { label: "Produtos ativos", value: String(stock.active_products), href: "/produtos" },
+          { label: "Valor em estoque (custo)", value: money(stock.stock_value) },
+          { label: "Estoque baixo", value: String(stock.low_stock), href: "/produtos?estoque=low", tone: stock.low_stock > 0 ? "text-amber-700" : undefined },
+          { label: "Sem estoque", value: String(stock.out_of_stock), href: "/produtos?estoque=out", tone: stock.out_of_stock > 0 ? "text-red-700" : undefined },
+        ].map((item) => (
+          <div key={item.label}>
+            <dt className="text-xs text-muted">{item.label}</dt>
+            <dd className={cn("text-base font-semibold tabular text-navy", item.tone)}>
+              {item.href ? (
+                <Link href={item.href} className="hover:underline">
+                  {item.value}
+                </Link>
+              ) : (
+                item.value
+              )}
+            </dd>
+          </div>
+        ))}
+      </dl>
 
       <div className="mb-8 grid gap-6 lg:grid-cols-3">
         <Panel className="lg:col-span-2">
