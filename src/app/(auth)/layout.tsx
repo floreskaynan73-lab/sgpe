@@ -1,35 +1,33 @@
 import type { ReactNode } from "react";
 import { BrandMark } from "@/components/layout/brand";
 
+const FEATURES = [
+  ["Estoque", "Saldo atualizado e alerta do que precisa repor."],
+  ["Vendas", "Cada venda baixa o estoque automaticamente."],
+  ["Preços", "Custo, margem e promoções de cada produto."],
+  ["Relatórios", "Resultados por período, para imprimir ou exportar."],
+];
+
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-screen lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
-      <aside className="hidden flex-col justify-between bg-navy p-12 text-slate-200 lg:flex">
+    <div className="min-h-screen lg:grid lg:grid-cols-2">
+      <aside className="hidden flex-col justify-between bg-navy p-12 text-slate-200 lg:flex xl:px-20">
         <div className="flex items-center gap-3">
           <BrandMark tone="light" size={44} />
           <span className="text-xl font-semibold tracking-wide text-white">SGPE</span>
         </div>
-        <div className="max-w-md">
-          <h1 className="text-3xl font-semibold leading-tight text-white">
-            Controle de estoque simples para quem vende todos os dias.
+        <div className="max-w-lg py-10">
+          <h1 className="text-4xl font-semibold leading-tight tracking-tight text-white">
+            Controle sua empresa sem complicação.
           </h1>
-          <p className="mt-4 text-slate-300">
-            Cadastre produtos, registre entradas e saídas, venda e acompanhe o que precisa ser reposto — tudo em um só lugar, sem treinamento técnico.
-          </p>
-          <ul className="mt-8 space-y-3 text-sm text-slate-200">
-            <li className="flex gap-3">
-              <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              Saldo sempre atualizado, com histórico completo de movimentações.
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              Vendas que baixam o estoque automaticamente.
-            </li>
-            <li className="flex gap-3">
-              <span aria-hidden className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-accent" />
-              Alertas de estoque baixo, precificação e relatórios.
-            </li>
-          </ul>
+          <dl className="mt-10 border-t border-white/15">
+            {FEATURES.map(([title, text]) => (
+              <div key={title} className="grid grid-cols-[7rem_1fr] gap-4 border-b border-white/15 py-4">
+                <dt className="font-semibold text-white">{title}</dt>
+                <dd className="text-sm leading-6 text-slate-300">{text}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
         <p className="text-xs text-slate-400">Sistema de Gerenciamento Web para Pequenas Empresas</p>
       </aside>

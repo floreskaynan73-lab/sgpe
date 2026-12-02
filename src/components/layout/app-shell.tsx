@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
-import { LogOut, Menu, X } from "lucide-react";
+import { LogOut, Menu, MessageSquare, X } from "lucide-react";
 import { cn } from "@/lib/cn";
 import { BrandMark } from "./brand";
 import { NAV_ITEMS, isActivePath } from "./nav";
@@ -53,13 +53,13 @@ export function AppShell({ companyName, userName, userEmail, signOutAction, chil
             return (
               <li key={item.href}>
                 {item.group && item.group !== NAV_ITEMS[index - 1]?.group ? (
-                  <p className="px-3 pb-1 pt-4 text-[11px] font-medium uppercase tracking-wider text-slate-500">{item.group}</p>
+                  <p className="px-3 pb-1 pt-3 text-[11px] font-medium uppercase tracking-wider text-slate-500">{item.group}</p>
                 ) : null}
                 <Link
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors md:min-h-10",
+                    "relative flex min-h-11 items-center gap-3 rounded-md px-3 text-sm transition-colors md:min-h-10 lg:min-h-9",
                     active ? "bg-white/10 font-medium text-white" : "text-slate-300 hover:bg-white/5 hover:text-white",
                   )}
                 >
@@ -142,8 +142,20 @@ export function AppShell({ companyName, userName, userEmail, signOutAction, chil
         <div className="no-print sticky top-0 z-30 hidden justify-end border-b border-line bg-white/90 px-10 py-2 backdrop-blur lg:flex">
           <ShellTools tone="light" />
         </div>
-        <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-8">{children}</div>
+        <div className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6 lg:px-10 lg:pt-8">{children}</div>
       </main>
+
+      {/* Atalho sempre visível para o assistente */}
+      {!isActivePath(pathname, "/assistente") && !open ? (
+        <Link
+          href="/assistente"
+          aria-label="Abrir SGPE Inteligente"
+          title="SGPE Inteligente"
+          className="no-print fixed bottom-5 right-5 z-20 inline-flex h-12 w-12 items-center justify-center rounded-lg bg-navy text-white shadow-md transition-colors hover:bg-navy-800"
+        >
+          <MessageSquare aria-hidden className="h-5 w-5" />
+        </Link>
+      ) : null}
     </div>
   );
 }

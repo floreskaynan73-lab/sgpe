@@ -1,10 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, Boxes, PackagePlus, Receipt, ShoppingCart } from "lucide-react";
+import { ArrowRight, Receipt, ShoppingCart } from "lucide-react";
 import { BarList } from "@/components/charts/bar-list";
 import { TrendChart } from "@/components/charts/trend-chart";
 import { ButtonLink } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/feedback";
 import { FlashNotice } from "@/components/ui/flash-notice";
 import { Kpi } from "@/components/ui/kpi";
 import { PageHeader, Panel, Section } from "@/components/ui/page";
@@ -19,7 +18,13 @@ import { formatCurrency, formatPercent, formatQuantity } from "@/lib/format";
 import { firstParam, type SearchParams } from "@/lib/search";
 import { cn } from "@/lib/cn";
 
-export const metadata: Metadata = { title: "Início" };
+export const metadata: Metadata = { title: "Visão geral" };
+
+const FIRST_STEPS = [
+  { title: "Organize as categorias", text: "Agrupe os produtos para encontrar tudo mais rápido. É opcional.", href: "/categorias", action: "Ver categorias" },
+  { title: "Cadastre os produtos", text: "Informe preço, custo e a quantidade em estoque.", href: "/produtos/novo", action: "Cadastrar produto" },
+  { title: "Registre uma venda", text: "O estoque é baixado automaticamente a cada venda.", href: "/vendas/nova", action: "Nova venda" },
+];
 
 export default async function DashboardPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
   const params = await searchParams;
@@ -36,23 +41,22 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   if (!data.hasProducts) {
     return (
       <>
-        <PageHeader title={firstName ? `Bem-vindo, ${firstName}` : "Bem-vindo"} description={`${ctx.company.name} está pronta para começar.`} />
+        <PageHeader title={firstName ? `Bem-vindo, ${firstName}` : "Bem-vindo"} description={`Três passos para ${ctx.company.name} começar. Os indicadores aparecem aqui assim que houver produtos.`} />
         <FlashNotice code={params.aviso} />
-        <EmptyState
-          icon={<Boxes aria-hidden className="h-9 w-9" />}
-          title="Cadastre seu primeiro produto"
-          description="O painel mostra faturamento, lucro estimado, estoque e produtos mais vendidos assim que houver dados. Comece cadastrando os produtos com a quantidade em estoque."
-          action={
-            <div className="flex flex-wrap justify-center gap-2">
-              <ButtonLink href="/produtos/novo">
-                <PackagePlus aria-hidden className="h-4 w-4" /> Cadastrar produto
+        <ol className="divide-y divide-line rounded-lg border border-line px-5">
+          {FIRST_STEPS.map(({ title, text, href, action }, index) => (
+            <li key={href} className="flex flex-col gap-3 py-5 sm:flex-row sm:items-center sm:gap-5">
+              <span className="w-6 text-sm text-muted tabular">{index + 1}.</span>
+              <div className="flex-1">
+                <h2 className="text-base font-semibold text-navy">{title}</h2>
+                <p className="text-sm text-muted">{text}</p>
+              </div>
+              <ButtonLink href={href} variant={index === 1 ? "primary" : "secondary"}>
+                {action}
               </ButtonLink>
-              <ButtonLink href="/categorias" variant="secondary">
-                Ver categorias
-              </ButtonLink>
-            </div>
-          }
-        />
+            </li>
+          ))}
+        </ol>
       </>
     );
   }
@@ -63,7 +67,7 @@ export default async function DashboardPage({ searchParams }: { searchParams: Pr
   return (
     <>
       <PageHeader
-        title="Início"
+        title="Visão geral"
         description={`Resumo de ${ctx.company.name}.`}
         actions={
           <>

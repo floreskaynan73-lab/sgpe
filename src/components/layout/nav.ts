@@ -7,7 +7,7 @@ import {
   Percent,
   Settings,
   ShoppingCart,
-  Sparkles,
+  MessageSquare,
   Tags,
   Truck,
   Users,
@@ -23,6 +23,7 @@ export interface NavItem {
 
 export const NAV_ITEMS: NavItem[] = [
   { href: "/", label: "Visão geral", icon: LayoutDashboard },
+  { href: "/assistente", label: "SGPE Inteligente", icon: MessageSquare },
   { href: "/vendas", label: "Vendas", icon: ShoppingCart, group: "Operação" },
   { href: "/produtos", label: "Produtos", icon: Package, group: "Operação" },
   { href: "/categorias", label: "Categorias", icon: Tags, group: "Operação" },
@@ -32,7 +33,6 @@ export const NAV_ITEMS: NavItem[] = [
   { href: "/precificacao", label: "Precificação", icon: Calculator, group: "Inteligência" },
   { href: "/promocoes", label: "Promoções", icon: Percent, group: "Inteligência" },
   { href: "/relatorios", label: "Relatórios", icon: ChartColumn, group: "Inteligência" },
-  { href: "/assistente", label: "SGPE Inteligente", icon: Sparkles, group: "Inteligência" },
   { href: "/configuracoes", label: "Configurações", icon: Settings, group: "Conta" },
 ];
 
